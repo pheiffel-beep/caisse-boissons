@@ -127,7 +127,12 @@ nav button[aria-current=true]{background:var(--ink);color:var(--bg)}
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn alt" id="exp">Copier mes données</button><button class="btn alt" id="impBtn">Coller une sauvegarde</button></div>
     <div class="f" id="impBox" hidden><label for="imp">Colle ta sauvegarde ici</label><textarea id="imp" rows="4"></textarea><button class="btn" id="impGo">Remplacer mes données</button></div>
   </div>
-  <p class="mute" style="text-align:center">Ma caisse boissons · version 1.4</p>
+  <div class="card">
+    <h2 style="margin-top:0">Remettre à zéro</h2>
+    <p class="mute">Efface toutes tes lignes : consos, extras, achats Posa, versements et arrêtés. Tes produits, tes prix et tes comptes restent en place.</p>
+    <button class="btn alt" id="wipe">Tout effacer</button>
+  </div>
+  <p class="mute" style="text-align:center">Ma caisse boissons · version 1.5</p>
 </section>
 </div>
 
@@ -329,6 +334,11 @@ $('#v-reglages').addEventListener('change',e=>{const t=e.target;
   const ar=t.closest('.acc');if(ar){const a=C.accounts.find(x=>x.id===ar.dataset.accId);if(!a)return;if(t.dataset.af==='n')a.n=t.value.trim()||a.n;else if(a.id==='caisse')C.start=num(t.value);else a.s=num(t.value);touch('cfg');return}
   const r=t.closest('.prod');if(!r)return;const p=C.products.find(x=>x.id===r.dataset.id);if(!p)return;const f=t.dataset.f;
   if(f==='on')p.on=t.checked;else if(f==='u')p.u=t.value===''?null:Math.max(0,num(t.value));else if(f==='a')p.a=t.value;else p[f]=t.value.trim()||p[f];touch('cfg')});
+$('#wipe').addEventListener('click',e=>{const b=e.currentTarget;
+  if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Touche encore pour tout effacer';b.style.background='var(--red)';b.style.color='#fff';setTimeout(()=>{delete b.dataset.sure;b.textContent='Tout effacer';b.style.background='';b.style.color=''},4000);return}
+  delete b.dataset.sure;b.textContent='Tout effacer';b.style.background='';b.style.color='';
+  const prev=JSON.stringify({C,M});Object.keys(M).forEach(k=>{M[k]=[];dirty.add(k)});C.arretes=[];touch('cfg');
+  toast('Tout est effacé',()=>{const o=JSON.parse(prev);C=o.C;M=o.M;Object.keys(M).forEach(k=>dirty.add(k));touch('cfg')})});
 $('#addAcc').addEventListener('click',()=>{C.accounts.push({id:nid(),n:'Nouveau compte',s:0});touch('cfg');document.activeElement.blur();renderSettings();const ins=document.querySelectorAll('#accs input[data-af=n]');const l=ins[ins.length-1];l&&(l.focus(),l.select())});
 $('#addProd').addEventListener('click',()=>{C.products.push({id:nid(),n:'Nouveau produit',u:null,g:'Autres',on:true,a:'caisse'});touch('cfg');document.activeElement.blur();renderSettings();
   const ins=document.querySelectorAll('#prods .prod input[data-f=n]');const last=ins[ins.length-1];last&&(last.focus(),last.select())});
